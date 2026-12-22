@@ -8,6 +8,7 @@ Dashboard trading lokal bergaya mini Bloomberg Terminal berbasis **FastAPI + HTM
 - **Kalender Ekonomi & Macro:** feed live Forex Factory (cache lokal) + fallback `news_samples.json`.
 - **AI Chat Hibrid:** pilih dari menu `⚙ SETTINGS` antara **API Model Langsung** (OpenAI, OpenRouter, Gemini OpenAI-compat, atau Ollama lokal) maupun **OpenBot Webhook**.
 - **MCP Prop Firm Adapter:** sambungkan server MCP Streamable HTTP dari menu `⚙ SETTINGS → MCP Servers` untuk menarik data akun langsung.
+- **Multi-Bahasa (`ID` / `EN`):** ganti bahasa antara Bahasa Indonesia dan English langsung dari tombol **`ID`/`EN`** di topbar atau di **`⚙ SETTINGS`** (default publik: `en`).
 - **Keamanan Secret:** semua API key, token MCP, dan webhook secret bersifat *write-only* (tidak pernah dikirim balik ke browser).
 
 ## Cara Jalankan (Windows / Mini PC / VPS)
