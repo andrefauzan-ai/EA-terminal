@@ -1,0 +1,41 @@
+{
+  "brand_name": "TRADING TERMINAL",
+  "brand_tag": "TT",
+  "ai_tab_label": "AI chat",
+  "timezone": "Asia/Jakarta",
+  "refresh_seconds": 60,
+  "mt5_terminal": "",
+  "fundednext_state": "",
+  "daily_report_file": "",
+  "monitor_report_file": "",
+  "webhook_secret_file": "",
+  "accounts": [
+    {
+      "id": "main",
+      "label": "Main Account",
+      "source": "file",
+      "mt5_terminal": "",
+      "state_file": "",
+      "initial_balance": 10000,
+      "profit_target": 800,
+      "daily_loss_limit": 500,
+      "max_loss_limit": 1000
+    }
+  ],
+  "watch_symbols": ["XAUUSD", "USDJPY", "EURUSD"],
+  "auto_discover_symbols": true,
+  "ea_names": ["Gotobi", "JPY Breakout", "EURUSD"],
+  "merge_magics": true,
+  "news_feed_url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
+  "news_impacts": ["HIGH"],
+  "news_cache_seconds": 1800,
+  "macro_cache_seconds": 900,
+  "chat_provider": "openai_compat",
+  "ai_base_url": "http://127.0.0.1:11434/v1",
+  "ai_model": "llama3.1",
+  "ai_api_key": "",
+  "ai_system_prompt": "You are a concise trading assistant. Answer clearly and prioritize risk management.",
+  "openbot_webhook_url": "",
+  "openbot_webhook_secret": "",
+  "mcp_servers": []
+}
