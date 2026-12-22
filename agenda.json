@@ -1,4 +1,5 @@
 [
-  { "date": "MON 08:00", "text": "Review weekly economic calendar & red folder news" },
-  { "date": "FRI 21:00", "text": "Close/review open positions before weekend gap" }
+  { "date": "24 DEC", "text": "Christmas Eve (early market close)" },
+  { "date": "25 DEC", "text": "Christmas Day (markets closed)" },
+  { "date": "01 JAN", "text": "New Year's Day (markets closed)" }
 ]

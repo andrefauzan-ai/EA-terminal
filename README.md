@@ -1,43 +1,46 @@
-# EA Terminal (Trading Terminal Dashboard)
+# EA Terminal
 
-Dashboard trading lokal bergaya mini Bloomberg Terminal berbasis **FastAPI + HTML/JS polos** — ringan, jalan di Chrome tab atau mode **Chrome App**, dan mendukung multi-akun prop firm, MT5 lokal, kalender ekonomi live, AI chat hibrid (**OpenAI-compatible / Ollama / OpenBot Webhook**), serta **MCP Server** prop firm.
+A lightweight, local mini Bloomberg-style trading dashboard built with **FastAPI + vanilla HTML/JS**. Runs in a browser tab or **Chrome App** window, with support for multiple prop firm accounts, local MetaTrader 5 (MT5), live economic news, hybrid AI chat (**OpenAI-compatible / Ollama / OpenBot Webhook**), and **MCP Servers**.
 
-## Fitur Utama
-- **Multi-Akun & Risk Monitor:** pantau saldo, equity, daily/max drawdown buffer, target profit, dan equity curve.
-- **Market, Bias & Strategi EA:** tick & candle live dari MT5 lokal (opsional), heartbeat EA (`mql5/AndreTerminalHeartbeat.mqh`), dan gabung/pisah magic number.
-- **Kalender Ekonomi & Macro:** feed live Forex Factory (cache lokal) + fallback `news_samples.json`.
-- **AI Chat Hibrid:** pilih dari menu `⚙ SETTINGS` antara **API Model Langsung** (OpenAI, OpenRouter, Gemini OpenAI-compat, atau Ollama lokal) maupun **OpenBot Webhook**.
-- **MCP Prop Firm Adapter:** sambungkan server MCP Streamable HTTP dari menu `⚙ SETTINGS → MCP Servers` untuk menarik data akun langsung.
-- **Multi-Bahasa (`ID` / `EN`):** ganti bahasa antara Bahasa Indonesia dan English langsung dari tombol **`ID`/`EN`** di topbar atau di **`⚙ SETTINGS`** (default publik: `en`).
-- **Keamanan Secret:** semua API key, token MCP, dan webhook secret bersifat *write-only* (tidak pernah dikirim balik ke browser).
+## Key Features
+- **Multi-Account & Risk Monitor:** track balance, equity, daily/max drawdown buffers, profit target progress, and equity curve.
+- **Market, Bias & EA Strategies:** optional live ticks and candles from local MT5, EA heartbeat tracking (`mql5/AndreTerminalHeartbeat.mqh`), and toggleable magic-number merging.
+- **Economic Calendar & Macro:** live Forex Factory JSON feed (cached locally) with `news_samples.json` fallback.
+- **Hybrid AI Chat:** switch directly in `⚙ SETTINGS` between a **Direct Model API** (OpenAI, OpenRouter, Gemini OpenAI-compat, or local Ollama) and an **OpenBot Webhook**.
+- **Prop Firm MCP Adapter:** connect Streamable HTTP MCP servers under `⚙ SETTINGS → MCP Servers` to pull account data directly.
+- **Bilingual UI (`EN` / `ID`):** defaults to **English**, with an instant topbar toggle (`EN` / `ID`) and a selector in **`⚙ SETTINGS → Display & Reset`** to switch between English and Bahasa Indonesia.
+- **Write-Only Secrets:** all API keys, MCP tokens, and webhook secrets are write-only and are never sent back to the browser.
 
-## Cara Jalankan (Windows / Mini PC / VPS)
+## Getting Started (Windows / Mini PC / VPS)
 
-1. **Install dependency:**
+1. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
-   *(Opsional di Windows untuk koneksi MT5 lokal live: `pip install MetaTrader5`.)*
+   *(Optional on Windows for live local MT5 data: `pip install MetaTrader5`.)*
 
-2. **Siapkan konfigurasi:**
+2. **Create your config:**
    ```bash
    copy config.example.json config.json
    ```
-   Isi akun, watchlist, AI provider, atau MCP server lewat menu **`⚙ SETTINGS`** di dalam terminal (tidak perlu edit kode).
+   Configure your accounts, watchlist, AI provider, or MCP servers from inside **`⚙ SETTINGS`** (no code editing required).
 
-3. **Jalankan sebagai Chrome App (Windows):**
-   Klik dua kali **`start-app.bat`** — otomatis menyalakan server lokal di background dan membuka jendela Chrome App (`--app=http://127.0.0.1:8765`).
+3. **Run as a Chrome App (Windows):**
+   Double-click **`start-app.bat`** to start the local server in the background and open a standalone Chrome App window (`--app=http://127.0.0.1:8765`).
 
-   Atau jalankan manual:
+   Or run manually:
    ```bash
    python server.py
    ```
-   Lalu buka `http://127.0.0.1:8765`.
+   Then open `http://127.0.0.1:8765`.
 
-## Akses dari Perangkat Lain (HP / Laptop / VPS)
-Default server hanya mendengarkan di `127.0.0.1:8765` (lokal saja). Jika ingin diakses dari perangkat lain:
-- Set environment variable `HOST=0.0.0.0` (dan opsional `PORT=8765`).
-- **Jangan** buka port `8765` langsung ke internet publik karena aplikasi ini belum memiliki halaman login bawaan. Gunakan **Tailscale** atau **Cloudflare Tunnel** (dengan autentikasi).
+## Accessing From Other Devices (Phone / Laptop / VPS)
+By default the server binds to `127.0.0.1:8765` (local only). To allow access from another device:
+- Set the `HOST=0.0.0.0` environment variable (and optionally `PORT=8765`).
+- **Do not** expose port `8765` directly to the public internet, as this app does not include a built-in login screen. Use **Tailscale** or **Cloudflare Tunnel** (with authentication).
 
-## Catatan Keamanan Repo
-`config.json`, folder `data/`, `ea_heartbeat.json`, dan seluruh file `*.log` sudah masuk `.gitignore` agar kredensial dan data akun pribadi tidak pernah ikut ter-commit.
+## Repository Security Notes
+`config.json`, `data/`, `ea_heartbeat.json`, and all `*.log` files are listed in `.gitignore` so personal credentials and account data are never committed.
+
+## Disclosure
+This is a **personal project created with AI assistance**, published publicly so anyone with similar trading or MT5 monitoring needs can use or adapt it for their own setup.

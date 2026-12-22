@@ -5,7 +5,7 @@
     "title": "US Core PCE Price Index m/m",
     "impact": "HIGH",
     "symbols": ["XAUUSD", "USDJPY", "EURUSD"],
-    "note": "Inflasi pilihan Fed, sering menggerakkan dollar"
+    "note": "Fed's preferred inflation gauge, often drives USD volatility"
   },
   {
     "time_wib": "22:00",
@@ -13,6 +13,6 @@
     "title": "US CB Consumer Confidence",
     "impact": "HIGH",
     "symbols": ["XAUUSD", "USDJPY"],
-    "note": "Sentimen konsumen AS"
+    "note": "US consumer sentiment report"
   }
 ]

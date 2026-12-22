@@ -1,13 +1,13 @@
 //+------------------------------------------------------------------+
 //| AndreTerminalHeartbeat.mqh                                       |
-//| Snippet ringan untuk mengirim detak status EA ke Andre Terminal  |
-//| (menulis ke MQL5\Files\Common -> Common\Files\ea_heartbeat.json) |
+//| Lightweight snippet to send EA heartbeat status to EA Terminal   |
+//| (writes to MQL5\Files\Common -> Common\Files\ea_heartbeat_*.json)|
 //+------------------------------------------------------------------+
 #property strict
 
-// Panggil dari OnInit() / OnTimer() (misal EventSetTimer(30))
-// Contoh: AT_SendHeartbeat("Gotobi", "ON");
-//         AT_SendHeartbeat("EURUSD", "PAUSED");
+// Call from OnInit() / OnTimer() (e.g., EventSetTimer(30))
+// Example: AT_SendHeartbeat("Gotobi", "ON");
+//          AT_SendHeartbeat("EURUSD", "PAUSED");
 
 void AT_SendHeartbeat(const string ea_name, const string status="ON")
 {
@@ -17,13 +17,13 @@ void AT_SendHeartbeat(const string ea_name, const string status="ON")
       return;
    last_write = now_local;
 
-   // Format ISO sederhana waktu lokal PC
+   // Simple ISO timestamp using local PC time
    MqlDateTime dt;
    TimeToStruct(now_local, dt);
    string ts = StringFormat("%04d-%02d-%02dT%02d:%02d:%02d",
                             dt.year, dt.mon, dt.day, dt.hour, dt.min, dt.sec);
 
-   // File terpisah per EA di folder Common agar tidak saling menimpa
+   // Separate file per EA in Common\Files to avoid overwriting each other
    string safe = ea_name;
    StringReplace(safe, " ", "_");
    string fname = "ea_heartbeat_" + safe + ".json";
