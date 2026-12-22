@@ -42,5 +42,10 @@ By default the server binds to `127.0.0.1:8765` (local only). To allow access fr
 ## Repository Security Notes
 `config.json`, `data/`, `ea_heartbeat.json`, and all `*.log` files are listed in `.gitignore` so personal credentials and account data are never committed.
 
+## Support
+If you find EA Terminal useful and would like to support future updates, you can leave a tip on Ko-fi:
+
+[![Support me on Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20this%20project-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/athenathefirst)
+
 ## Disclosure
 This is a **personal project created with AI assistance**, published publicly so anyone with similar trading or MT5 monitoring needs can use or adapt it for their own setup.
