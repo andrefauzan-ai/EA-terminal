@@ -1,0 +1,6 @@
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.7.0
+
+# Optional (Windows only, for live MT5 ticks & trade stats):
+# MetaTrader5>=5.0.45
