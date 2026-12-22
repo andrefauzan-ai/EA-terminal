@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0d11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Andre Terminal · Live</title>
+<link rel="manifest" href="/static/manifest.json">
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/style.css?v=1.8">
+</head>
+<body>
+<div class="terminal">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-tag" id="brandTag">AF</span>
+      <span id="brandName">ANDRE TERMINAL</span>
+    </div>
+    <div class="acct-switch" id="acctSwitch"></div>
+    <div class="cmd-wrap">
+      <span class="cmd-prompt">&gt;</span>
+      <input id="cmdInput" class="cmd-input" type="text" placeholder="XAU / JPY / EUR / RISK / EA / ECO / CHAT">
+    </div>
+    <div class="fkeys">
+      <button class="fkey active" data-target="all"><span>F1</span> ALL</button>
+      <button class="fkey" data-target="chart"><span>F2</span> MKT</button>
+      <button class="fkey" data-target="risk"><span>F3</span> RISK</button>
+      <button class="fkey" data-target="eco"><span>F4</span> ECO</button>
+      <button class="fkey" data-target="chat"><span>F5</span> CHAT</button>
+      <button class="fkey" id="refreshBtn" title="Muat ulang semua data live">↻</button>
+      <button class="fkey" id="settingsBtn" title="Pengaturan terminal & multi-akun">⚙</button>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <div class="tick-left" id="tickerLeft"></div>
+    <span class="neu" id="tickerRight"></span>
+  </div>
+
+  <div class="ea-strip" id="panel-ea">
+    <div class="ea-group" id="eaGroup"></div>
+    <span class="neu" style="font-size:8px" id="eaNote"></span>
+  </div>
+
+  <div class="bias-strip" id="biasStrip"></div>
+
+  <div class="row1">
+    <div class="panel" id="panel-chart">
+      <div class="panel-hdr">
+        <span><span id="chartPair">--</span> · MARKET &amp; BIAS</span>
+        <span class="sub" id="chartSrc">menunggu data</span>
+      </div>
+      <div class="panel-body">
+        <div class="chart-top">
+          <div>
+            <span class="pair-title" id="pairTitle">--</span>
+            <span class="pill pill-warn" id="pairBias">--</span>
+            <span class="pair-meta" id="pairMeta"></span>
+          </div>
+          <div class="tf-group" id="tfGroup"></div>
+        </div>
+        <div class="chart-box">
+          <svg id="candleSvg" viewBox="0 0 420 124" width="100%" height="100%" preserveAspectRatio="none"></svg>
+        </div>
+        <div class="macro-strip" id="macroStrip"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-risk">
+      <div class="panel-hdr">
+        <span>FUNDEDNEXT P1 · RISK</span>
+        <span class="pill pill-ok" id="riskPill">--</span>
+      </div>
+      <div class="panel-body" id="riskBody"></div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="panel">
+      <div class="panel-hdr">
+        <span id="stratTitle">STRATEGI MT5</span>
+        <span class="sub" id="stratSub"></span>
+      </div>
+      <div class="panel-body">
+        <table>
+          <thead>
+            <tr><th>Strategi</th><th class="r">Status</th><th class="r">Trd</th><th class="r">WR</th><th class="r">Net</th><th class="r">PF</th></tr>
+          </thead>
+          <tbody id="stratRows"></tbody>
+        </table>
+      </div>
+
+      <div class="sub-panel" id="panel-eco">
+        <div class="panel-hdr">
+          <span>ECO · NEWS RED FOLDER &amp; AGENDA</span>
+          <span class="sub" id="ecoSub"></span>
+        </div>
+        <div class="panel-body">
+          <div id="newsList"></div>
+          <div class="agenda-box" id="agendaBox"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-chat">
+      <div class="panel-hdr">
+        <span>IB · DISCORD &amp; OPENBOT</span>
+        <span class="pill pill-warn" id="chatPill">DEMO LOKAL</span>
+      </div>
+      <div class="panel-body" style="display:flex;flex-direction:column;">
+        <div class="chat-tabs">
+          <button class="ctab active" data-ch="daily-report">#daily-report</button>
+          <button class="ctab ob" data-ch="openbot" id="aiChatTab">AI chat</button>
+          <button class="ctab" data-ch="ea-alerts">#ea-alerts</button>
+        </div>
+        <div class="chat-log" id="chatLog"></div>
+        <div class="chat-compose">
+          <input id="chatInput" class="chat-input" type="text" placeholder="Ketik pesan..." />
+          <button id="chatSend" class="chat-send">SEND</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <span>LIVE DATA · FundedNext + MT5 lokal + Web</span>
+    <span id="footerTime"></span>
+  </div>
+</div>
+
+<!-- Modal Settings (Multi-Akun & Shareable Config) -->
+<div class="modal-backdrop" id="settingsModal" hidden>
+  <div class="modal-box">
+    <div class="panel-hdr">
+      <span>⚙ SETTINGS · KONFIGURASI TERMINAL</span>
+      <button type="button" class="fkey" id="settingsClose">✕ TUTUP</button>
+    </div>
+    <div class="modal-tabs">
+      <button type="button" class="stab active" data-stab="accounts">Akun &amp; MT5</button>
+      <button type="button" class="stab" data-stab="market">Watchlist &amp; EA</button>
+      <button type="button" class="stab" data-stab="news">Berita &amp; Macro</button>
+      <button type="button" class="stab" data-stab="chat">AI Chat &amp; Webhook</button>
+      <button type="button" class="stab" data-stab="mcp">MCP Servers</button>
+      <button type="button" class="stab" data-stab="ui">Tampilan &amp; Reset</button>
+    </div>
+    <div class="modal-body" id="settingsBody"></div>
+    <div class="modal-foot">
+      <span class="neu" id="settingsMsg"></span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="fkey" id="exportCfgBtn">EXPORT JSON</button>
+        <button type="button" class="chat-send" id="settingsSaveBtn">SIMPAN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/static/app.js?v=1.8"></script>
+</body>
+</html>
