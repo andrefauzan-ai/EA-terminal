@@ -750,7 +750,7 @@
     const s = state.data;
     const fn = s.fundednext;
     const parts = [];
-    if (fn.available) parts.push(`FN P1 ${fn.login} · ${money(fn.balance)}`);
+    if (fn.available) parts.push(`${fn.account_label || "Account"} ${fn.login || ""} · ${money(fn.balance)}`.trim());
     parts.push(`MT5 ${s.mt5.terminal_running ? "RUNNING" : "OFFLINE"}`);
     parts.push(`update ${(s.generated_at || "").slice(11, 19)}`);
     $("#footerTime").textContent = parts.join(" · ");
@@ -855,7 +855,7 @@
           <label class="span2">Watchlist Pairs (comma-separated)<input id="setWatch" value="${esc((c.watch_symbols || []).join(", "))}"></label>
           <label class="span2">EA Names (comma-separated)<input id="setEas" value="${esc((c.ea_names || []).join(", "))}"></label>
           <label class="set-check span2"><input type="checkbox" id="setAutoDisc" ${c.auto_discover_symbols !== false ? "checked" : ""}> Auto-discover pairs from open MT5 positions</label>
-          <label class="set-check span2"><input type="checkbox" id="setMergeMag" ${c.merge_magics !== false ? "checked" : ""}> Merge magic numbers with the same strategy name (e.g. JPY Breakout)</label>
+          <label class="set-check span2"><input type="checkbox" id="setMergeMag" ${c.merge_magics !== false ? "checked" : ""}> Merge magic numbers with the same strategy name (e.g. Strategy A)</label>
         </div>`;
       return;
     }
