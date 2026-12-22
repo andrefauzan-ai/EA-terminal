@@ -2,6 +2,7 @@
   "brand_name": "TRADING TERMINAL",
   "brand_tag": "TT",
   "ai_tab_label": "AI chat",
+  "language": "en",
   "timezone": "Asia/Jakarta",
   "refresh_seconds": 60,
   "mt5_terminal": "",
