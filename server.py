@@ -59,7 +59,7 @@ DEFAULT_CONFIG = {
     "accounts": [],
     "watch_symbols": ["XAUUSD", "USDJPY", "EURUSD"],
     "auto_discover_symbols": True,
-    "ea_names": ["Gotobi", "JPY Breakout", "EURUSD", "XAUbreakout4h"],
+    "ea_names": ["Strategy A", "Strategy B", "Strategy C"],
     "merge_magics": True,
     "news_feed_url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
     "news_impacts": ["HIGH"],
@@ -134,7 +134,7 @@ def load_config() -> dict:
     if not isinstance(cfg.get("accounts"), list) or not cfg["accounts"]:
         cfg["accounts"] = [{
             "id": "default",
-            "label": "FN P1 6K",
+            "label": "Main Account",
             "mt5_terminal": cfg.get("mt5_terminal", ""),
             "state_file": cfg.get("fundednext_state", ""),
             "initial_balance": None,
@@ -416,7 +416,7 @@ def macro_items(cfg: dict, force: bool = False) -> list:
 # ------------------------------------------- monitor & daily report ----
 
 def _merge_monitor_rows(rows: list[dict]) -> list[dict]:
-    """Gabungkan baris strategi dengan nama dasar yang sama (mis. JPY Breakout (magic ...))."""
+    """Merge strategy rows sharing the same base name (e.g. Strategy A (magic ...))."""
     severity = {"HIJAU": 0, "KUNING": 1, "MERAH": 2}
     groups: dict[str, list[dict]] = {}
     for r in rows:
