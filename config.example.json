@@ -25,7 +25,7 @@
   ],
   "watch_symbols": ["XAUUSD", "USDJPY", "EURUSD"],
   "auto_discover_symbols": true,
-  "ea_names": ["Gotobi", "JPY Breakout", "EURUSD"],
+  "ea_names": ["Strategy A", "Strategy B", "Strategy C"],
   "merge_magics": true,
   "news_feed_url": "https://nfs.faireconomy.media/ff_calendar_thisweek.json",
   "news_impacts": ["HIGH"],

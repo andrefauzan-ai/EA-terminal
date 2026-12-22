@@ -6,8 +6,8 @@
 #property strict
 
 // Call from OnInit() / OnTimer() (e.g., EventSetTimer(30))
-// Example: AT_SendHeartbeat("Gotobi", "ON");
-//          AT_SendHeartbeat("EURUSD", "PAUSED");
+// Example: AT_SendHeartbeat("Strategy A", "ON");
+//          AT_SendHeartbeat("Strategy B", "PAUSED");
 
 void AT_SendHeartbeat(const string ea_name, const string status="ON")
 {
