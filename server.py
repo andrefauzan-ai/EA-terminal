@@ -48,6 +48,7 @@ DEFAULT_CONFIG = {
     "brand_name": "TRADING TERMINAL",
     "brand_tag": "TT",
     "ai_tab_label": "AI chat",
+    "language": "en",
     "timezone": "Asia/Jakarta",
     "refresh_seconds": 60,
     "mt5_terminal": "",
@@ -985,7 +986,7 @@ def config_get() -> dict:
 def config_save(payload: dict = Body(...)) -> dict:
     cfg = load_config()
     allowed_keys = [
-        "brand_name", "brand_tag", "ai_tab_label", "timezone", "refresh_seconds",
+        "brand_name", "brand_tag", "ai_tab_label", "language", "timezone", "refresh_seconds",
         "watch_symbols", "auto_discover_symbols", "ea_names", "merge_magics",
         "news_feed_url", "news_impacts", "news_cache_seconds", "macro_cache_seconds",
         "openbot_webhook_url", "accounts",
@@ -1098,6 +1099,7 @@ def status(force: int = 0, account: str = "") -> dict:
             "brand_name": cfg.get("brand_name") or "ANDRE TERMINAL",
             "brand_tag": cfg.get("brand_tag") or "AF",
             "ai_tab_label": cfg.get("ai_tab_label") or "AI chat",
+            "language": (cfg.get("language") or "id").lower() if (cfg.get("language") or "id").lower() in ("id", "en") else "id",
             "timezone": cfg.get("timezone") or "Asia/Jakarta",
             "refresh_seconds": int(cfg.get("refresh_seconds") or 60),
         },
