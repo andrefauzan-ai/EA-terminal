@@ -1,0 +1,17 @@
+{
+  "name": "Andre Terminal",
+  "short_name": "AndreTerm",
+  "description": "Mini Bloomberg Terminal pribadi untuk FundedNext, MT5 EA, news red folder, dan macro DXY/US10Y.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07080a",
+  "theme_color": "#0b0d11",
+  "icons": [
+    {
+      "src": "/static/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
