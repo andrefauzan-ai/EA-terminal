@@ -1,0 +1,23 @@
+# Local config & secrets (never commit)
+config.json
+.env
+*.secret
+*.key
+
+# Runtime data, caches, logs
+data/
+*.log
+ea_heartbeat.json
+fundednext_state.json
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
