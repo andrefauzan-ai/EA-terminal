@@ -135,15 +135,15 @@
   };
 
   const tr = (key, vars = {}) => {
-    const lang = state.lang === "en" ? "en" : "id";
-    let s = I18N[lang][key] || I18N.id[key] || key;
+    const lang = state.lang === "id" ? "id" : "en";
+    let s = I18N[lang][key] || I18N.en[key] || key;
     for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
     return s;
   };
 
   function applyStaticLang() {
-    document.documentElement.lang = state.lang === "en" ? "en" : "id";
-    if ($("#langBtn")) $("#langBtn").textContent = (state.lang === "en" ? "EN" : "ID");
+    document.documentElement.lang = state.lang === "id" ? "id" : "en";
+    if ($("#langBtn")) $("#langBtn").textContent = state.lang === "id" ? "ID" : "EN";
     if ($("#hdrRisk")) $("#hdrRisk").textContent = tr("riskHdr");
     if ($("#hdrEco")) $("#hdrEco").textContent = tr("ecoHdr");
     if ($("#hdrSettings")) $("#hdrSettings").textContent = tr("settingsHdr");
@@ -172,9 +172,9 @@
       const res = await fetch(url, { cache: "no-store" });
       state.data = await res.json();
       if (!state.lang && state.data?.app?.language) {
-        state.lang = state.data.app.language === "en" ? "en" : "id";
+        state.lang = state.data.app.language === "id" ? "id" : "en";
       }
-      if (!state.lang) state.lang = "id";
+      if (!state.lang) state.lang = "en";
       if (!state.accountId && state.data.active_account) state.accountId = state.data.active_account;
       const pairs = state.data.fundednext.available ? state.data.fundednext.by_symbol.map((x) => x.symbol) : [];
       if (pairs.length && !pairs.includes(state.selected)) state.selected = pairs[0];
@@ -380,7 +380,7 @@
     if (!box) return;
     const items = state.data?.macro || [];
     if (!items.length) {
-      box.innerHTML = `<span class="neu" style="font-size:8px">DXY / US10Y belum tersedia</span>`;
+      box.innerHTML = `<span class="neu" style="font-size:8px">DXY / US10Y unavailable</span>`;
       return;
     }
     box.innerHTML = items
@@ -787,7 +787,7 @@
   async function openSettings() {
     const modal = $("#settingsModal");
     if (!modal) return;
-    $("#settingsMsg").textContent = "Memuat konfigurasi...";
+    $("#settingsMsg").textContent = tr("loadingCfg");
     modal.hidden = false;
     try {
       const res = await fetch("/api/config", { cache: "no-store" });
@@ -798,7 +798,7 @@
       $("#settingsMsg").textContent = "";
       renderSettingsTab();
     } catch (err) {
-      $("#settingsMsg").textContent = "Gagal memuat config.";
+      $("#settingsMsg").textContent = tr("loadCfgErr");
     }
   }
 
@@ -816,46 +816,46 @@
     if (state.cfgTab === "accounts") {
       const accts = c.accounts || [];
       body.innerHTML = `
-        <div class="set-note">Tambahkan akun prop firm / MT5 lain di sini. Jika ada 2+ akun, tombol pilih akun otomatis muncul di topbar.</div>
+        <div class="set-note">Add prop firm / MT5 accounts here. When 2+ accounts exist, an account switcher automatically appears in the topbar.</div>
         ${accts
           .map(
             (a, i) => `<div class="set-card" data-ai="${i}">
               <div class="set-card-hdr">
-                <strong>Akun #${i + 1}: ${esc(a.label || a.id)}</strong>
-                ${accts.length > 1 ? `<button type="button" class="fkey del-acct" data-ai="${i}">Hapus</button>` : ""}
+                <strong>Account #${i + 1}: ${esc(a.label || a.id)}</strong>
+                ${accts.length > 1 ? `<button type="button" class="fkey del-acct" data-ai="${i}">Remove</button>` : ""}
               </div>
               <div class="set-grid">
                 <label>Label<input data-ak="label" data-ai="${i}" value="${esc(a.label || "")}"></label>
-                <label>ID (unik)<input data-ak="id" data-ai="${i}" value="${esc(a.id || "")}"></label>
-                <label class="span2">Path terminal64.exe MT5<input data-ak="mt5_terminal" data-ai="${i}" value="${esc(a.mt5_terminal || "")}"></label>
-                <label class="span2">File State JSON<input data-ak="state_file" data-ai="${i}" value="${esc(a.state_file || "")}"></label>
-                <label>Modal Awal ($)<input type="number" step="0.01" data-ak="initial_balance" data-ai="${i}" value="${a.initial_balance ?? ""}"></label>
-                <label>Target Profit ($)<input type="number" step="0.01" data-ak="profit_target" data-ai="${i}" value="${a.profit_target ?? ""}"></label>
+                <label>ID (unique)<input data-ak="id" data-ai="${i}" value="${esc(a.id || "")}"></label>
+                <label class="span2">MT5 terminal64.exe Path<input data-ak="mt5_terminal" data-ai="${i}" value="${esc(a.mt5_terminal || "")}"></label>
+                <label class="span2">State JSON File<input data-ak="state_file" data-ai="${i}" value="${esc(a.state_file || "")}"></label>
+                <label>Initial Balance ($)<input type="number" step="0.01" data-ak="initial_balance" data-ai="${i}" value="${a.initial_balance ?? ""}"></label>
+                <label>Profit Target ($)<input type="number" step="0.01" data-ak="profit_target" data-ai="${i}" value="${a.profit_target ?? ""}"></label>
                 <label>Daily Loss ($)<input type="number" step="0.01" data-ak="daily_loss_limit" data-ai="${i}" value="${a.daily_loss_limit ?? ""}"></label>
                 <label>Max Loss ($)<input type="number" step="0.01" data-ak="max_loss_limit" data-ai="${i}" value="${a.max_loss_limit ?? ""}"></label>
-                <label>Sumber Data
+                <label>Data Source
                   <select data-ak="data_source" data-ai="${i}">
-                    <option value="json" ${(a.data_source || "json") === "json" ? "selected" : ""}>File State JSON / MT5</option>
-                    <option value="mcp" ${a.data_source === "mcp" ? "selected" : ""}>MCP Prop Firm</option>
+                    <option value="json" ${(a.data_source || "json") === "json" ? "selected" : ""}>State JSON / Local MT5</option>
+                    <option value="mcp" ${a.data_source === "mcp" ? "selected" : ""}>Prop Firm MCP</option>
                   </select>
                 </label>
-                <label>MCP Server ID (bila MCP)<input data-ak="mcp_server_id" data-ai="${i}" value="${esc(a.mcp_server_id || "")}" placeholder="mis. fundednext-mcp"></label>
-                <label class="span2">Nama Tool MCP (default: get_account_overview)<input data-ak="mcp_tool" data-ai="${i}" value="${esc(a.mcp_tool || "")}" placeholder="get_account_overview"></label>
+                <label>MCP Server ID (if MCP)<input data-ak="mcp_server_id" data-ai="${i}" value="${esc(a.mcp_server_id || "")}" placeholder="e.g. fundednext-mcp"></label>
+                <label class="span2">MCP Tool Name (default: get_account_overview)<input data-ak="mcp_tool" data-ai="${i}" value="${esc(a.mcp_tool || "")}" placeholder="get_account_overview"></label>
               </div>
             </div>`
           )
           .join("")}
-        <button type="button" class="fkey" id="addAcctBtn">+ Tambah Akun Baru</button>`;
+        <button type="button" class="fkey" id="addAcctBtn">+ Add New Account</button>`;
       return;
     }
 
     if (state.cfgTab === "market") {
       body.innerHTML = `
         <div class="set-grid">
-          <label class="span2">Watchlist Pair (pisahkan koma)<input id="setWatch" value="${esc((c.watch_symbols || []).join(", "))}"></label>
-          <label class="span2">Nama EA (pisahkan koma)<input id="setEas" value="${esc((c.ea_names || []).join(", "))}"></label>
-          <label class="set-check span2"><input type="checkbox" id="setAutoDisc" ${c.auto_discover_symbols !== false ? "checked" : ""}> Otomatis deteksi pair dari posisi terbuka MT5</label>
-          <label class="set-check span2"><input type="checkbox" id="setMergeMag" ${c.merge_magics !== false ? "checked" : ""}> Gabungkan magic number bernama sama (mis. JPY Breakout)</label>
+          <label class="span2">Watchlist Pairs (comma-separated)<input id="setWatch" value="${esc((c.watch_symbols || []).join(", "))}"></label>
+          <label class="span2">EA Names (comma-separated)<input id="setEas" value="${esc((c.ea_names || []).join(", "))}"></label>
+          <label class="set-check span2"><input type="checkbox" id="setAutoDisc" ${c.auto_discover_symbols !== false ? "checked" : ""}> Auto-discover pairs from open MT5 positions</label>
+          <label class="set-check span2"><input type="checkbox" id="setMergeMag" ${c.merge_magics !== false ? "checked" : ""}> Merge magic numbers with the same strategy name (e.g. JPY Breakout)</label>
         </div>`;
       return;
     }
@@ -864,9 +864,9 @@
       const imps = (c.news_impacts || ["HIGH"]).map((x) => String(x).toUpperCase());
       body.innerHTML = `
         <div class="set-grid">
-          <label class="span2">URL Feed Kalender Ekonomi (JSON)<input id="setNewsUrl" value="${esc(c.news_feed_url || "")}"></label>
-          <label>Cache Berita (detik)<input type="number" id="setNewsTtl" value="${Number(c.news_cache_seconds || 1800)}"></label>
-          <label>Cache Macro DXY/US10Y (detik)<input type="number" id="setMacroTtl" value="${Number(c.macro_cache_seconds || 900)}"></label>
+          <label class="span2">Economic Calendar Feed URL (JSON)<input id="setNewsUrl" value="${esc(c.news_feed_url || "")}"></label>
+          <label>News Cache (seconds)<input type="number" id="setNewsTtl" value="${Number(c.news_cache_seconds || 1800)}"></label>
+          <label>Macro DXY/US10Y Cache (seconds)<input type="number" id="setMacroTtl" value="${Number(c.macro_cache_seconds || 900)}"></label>
           <label class="set-check"><input type="checkbox" id="impHigh" ${imps.includes("HIGH") ? "checked" : ""}> Impact HIGH</label>
           <label class="set-check"><input type="checkbox" id="impMed" ${imps.includes("MEDIUM") ? "checked" : ""}> Impact MEDIUM</label>
         </div>`;
@@ -876,35 +876,35 @@
     if (state.cfgTab === "chat") {
       const prov = c.chat_provider || "openbot";
       const secStatus = c.webhook_secret_set
-        ? `AKTIF (sumber: ${esc(c.webhook_secret_source)})`
-        : "BELUM DISET";
-      const keyStatus = c.ai_api_key_set ? "TERSIMPAN (write-only)" : "KOSONG (opsional untuk Ollama)";
+        ? `ACTIVE (source: ${esc(c.webhook_secret_source)})`
+        : "NOT SET";
+      const keyStatus = c.ai_api_key_set ? "SAVED (write-only)" : "EMPTY (optional for Ollama)";
       body.innerHTML = `
         <div class="set-grid">
-          <label class="span2">Mode Provider AI Chat
+          <label class="span2">AI Chat Provider Mode
             <select id="setChatProv">
-              <option value="openbot" ${prov === "openbot" ? "selected" : ""}>OpenBot Webhook (default)</option>
-              <option value="openai_compat" ${prov === "openai_compat" ? "selected" : ""}>API Model Langsung (OpenAI / OpenRouter / Gemini / Ollama)</option>
+              <option value="openbot" ${prov === "openbot" ? "selected" : ""}>OpenBot Webhook</option>
+              <option value="openai_compat" ${prov === "openai_compat" ? "selected" : ""}>Direct Model API (OpenAI / OpenRouter / Gemini / Ollama)</option>
             </select>
           </label>
-          <label>Label Tab AI Chat<input id="setAiLabel" value="${esc(c.ai_tab_label || "AI chat")}"></label>
-          <label>Status Signing Secret<input value="${secStatus}" disabled></label>
+          <label>AI Chat Tab Label<input id="setAiLabel" value="${esc(c.ai_tab_label || "AI chat")}"></label>
+          <label>Signing Secret Status<input value="${secStatus}" disabled></label>
           <label class="span2">Webhook URL (OpenBot)<input id="setWhUrl" value="${esc(c.openbot_webhook_url || "")}" placeholder="https://signal.openbot.run/v1/webhooks/..."></label>
-          <label class="span2">Ganti Signing Secret (kosongkan jika tidak diubah)<input type="password" id="setWhSec" value="" placeholder="Write-only — secret lama tidak pernah ditampilkan"></label>
-          <label class="span2">Base URL API Model Langsung<input id="setAiBase" value="${esc(c.ai_base_url || "http://127.0.0.1:11434/v1")}" placeholder="https://openrouter.ai/api/v1 atau http://127.0.0.1:11434/v1"></label>
-          <label>Nama Model<input id="setAiModel" value="${esc(c.ai_model || "")}" placeholder="llama3.1 / gpt-4o-mini"></label>
-          <label>Status API Key<input value="${keyStatus}" disabled></label>
-          <label class="span2">Ganti API Key Model (kosongkan jika tidak diubah)<input type="password" id="setAiKey" value="" placeholder="Write-only — API key lama tidak pernah ditampilkan"></label>
+          <label class="span2">Replace Signing Secret (leave blank to keep)<input type="password" id="setWhSec" value="" placeholder="Write-only — existing secret is never shown"></label>
+          <label class="span2">Direct Model API Base URL<input id="setAiBase" value="${esc(c.ai_base_url || "http://127.0.0.1:11434/v1")}" placeholder="https://openrouter.ai/api/v1 or http://127.0.0.1:11434/v1"></label>
+          <label>Model Name<input id="setAiModel" value="${esc(c.ai_model || "")}" placeholder="llama3.1 / gpt-4o-mini"></label>
+          <label>API Key Status<input value="${keyStatus}" disabled></label>
+          <label class="span2">Replace Model API Key (leave blank to keep)<input type="password" id="setAiKey" value="" placeholder="Write-only — existing API key is never shown"></label>
           <label class="span2">System Prompt<textarea id="setAiSys" rows="2">${esc(c.ai_system_prompt || "")}</textarea></label>
         </div>
-        <div class="set-note">Secret &amp; API key bersifat write-only dan tidak pernah dikirim kembali ke browser.</div>`;
+        <div class="set-note">Secrets &amp; API keys are write-only and are never returned to the browser.</div>`;
       return;
     }
 
     if (state.cfgTab === "mcp") {
       const list = c.mcp_servers || [];
       body.innerHTML = `
-        <div class="set-note">Hubungkan server MCP Streamable HTTP milikmu atau prop firm (mis. FundedNext MCP). Token bersifat write-only.</div>
+        <div class="set-note">Connect Streamable HTTP MCP servers (yours or a prop firm's, e.g. FundedNext MCP). Tokens are write-only.</div>
         ${list
           .map(
             (s, i) => `<div class="set-card" data-mi="${i}">
@@ -912,27 +912,27 @@
                 <strong>MCP #${i + 1}: ${esc(s.name || s.id)}</strong>
                 <div style="display:flex;gap:4px;">
                   <button type="button" class="fkey test-mcp" data-mi="${i}">Test</button>
-                  <button type="button" class="fkey del-mcp" data-mi="${i}">Hapus</button>
+                  <button type="button" class="fkey del-mcp" data-mi="${i}">Remove</button>
                 </div>
               </div>
               <div class="set-grid">
-                <label>Nama<input data-mk="name" data-mi="${i}" value="${esc(s.name || "")}"></label>
-                <label>ID (unik)<input data-mk="id" data-mi="${i}" value="${esc(s.id || "")}"></label>
-                <label class="span2">URL MCP Server<input data-mk="url" data-mi="${i}" value="${esc(s.url || "")}" placeholder="https://mcp.fundednext.com"></label>
+                <label>Name<input data-mk="name" data-mi="${i}" value="${esc(s.name || "")}"></label>
+                <label>ID (unique)<input data-mk="id" data-mi="${i}" value="${esc(s.id || "")}"></label>
+                <label class="span2">MCP Server URL<input data-mk="url" data-mi="${i}" value="${esc(s.url || "")}" placeholder="https://mcp.fundednext.com"></label>
                 <label>Role
                   <select data-mk="role" data-mi="${i}">
                     <option value="propfirm" ${(s.role || "propfirm") === "propfirm" ? "selected" : ""}>Prop Firm Data</option>
                     <option value="tools" ${s.role === "tools" ? "selected" : ""}>AI Tools</option>
                   </select>
                 </label>
-                <label>Bearer Token (${s.token_set ? "tersimpan" : "kosong"})<input type="password" data-mk="_new_token" data-mi="${i}" value="" placeholder="Write-only"></label>
-                <label class="set-check span2"><input type="checkbox" data-mk="enabled" data-mi="${i}" ${s.enabled !== false ? "checked" : ""}> Aktif</label>
+                <label>Bearer Token (${s.token_set ? "saved" : "empty"})<input type="password" data-mk="_new_token" data-mi="${i}" value="" placeholder="Write-only"></label>
+                <label class="set-check span2"><input type="checkbox" data-mk="enabled" data-mi="${i}" ${s.enabled !== false ? "checked" : ""}> Enabled</label>
               </div>
               <div class="neu" id="mcpTest-${i}" style="margin-top:4px;font-size:8px;"></div>
             </div>`
           )
           .join("")}
-        <button type="button" class="fkey" id="addMcpBtn">+ Tambah MCP Server</button>`;
+        <button type="button" class="fkey" id="addMcpBtn">+ Add MCP Server</button>`;
       return;
     }
 
@@ -940,8 +940,8 @@
       <div class="set-grid">
         <label class="span2">${tr("langLabel")}
           <select id="setLang">
-            <option value="id" ${(c.language || state.lang || "id") === "id" ? "selected" : ""}>Bahasa Indonesia (ID)</option>
-            <option value="en" ${(c.language || state.lang) === "en" ? "selected" : ""}>English (EN)</option>
+            <option value="en" ${(c.language || state.lang || "en") === "en" ? "selected" : ""}>English (EN)</option>
+            <option value="id" ${(c.language || state.lang) === "id" ? "selected" : ""}>Bahasa Indonesia (ID)</option>
           </select>
         </label>
         <label>${tr("brandLabel")}<input id="setBrand" value="${esc(c.brand_name || "TRADING TERMINAL")}"></label>
@@ -1002,7 +1002,7 @@
         c.mcp_servers[i][k] = el.type === "checkbox" ? el.checked : el.value.trim();
       });
     } else if (state.cfgTab === "ui") {
-      c.language = $("#setLang")?.value === "en" ? "en" : "id";
+      c.language = $("#setLang")?.value === "id" ? "id" : "en";
       state.lang = c.language;
       localStorage.setItem("ea_terminal_lang", state.lang);
       c.brand_name = $("#setBrand").value.trim() || "TRADING TERMINAL";
@@ -1032,7 +1032,7 @@
       delete item.token_set;
       return item;
     });
-    $("#settingsMsg").textContent = "Menyimpan...";
+    $("#settingsMsg").textContent = tr("saving");
     try {
       const res = await fetch("/api/config", {
         method: "POST",
@@ -1043,14 +1043,14 @@
       if (out.ok) {
         state.cfgDraft = { ...out.config, _new_secret: "", _new_ai_key: "" };
         (state.cfgDraft.mcp_servers || []).forEach((s) => { s._new_token = ""; });
-        $("#settingsMsg").textContent = "Tersimpan!";
+        $("#settingsMsg").textContent = tr("saved");
         renderSettingsTab();
         loadStatus(true);
       } else {
-        $("#settingsMsg").textContent = "Gagal menyimpan.";
+        $("#settingsMsg").textContent = tr("saveErr");
       }
     } catch (err) {
-      $("#settingsMsg").textContent = "Error jaringan.";
+      $("#settingsMsg").textContent = tr("netErr");
     }
   }
 
@@ -1065,7 +1065,7 @@
     const blob = new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "andre-terminal-config.json";
+    a.download = "ea-terminal-config.json";
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -1128,7 +1128,7 @@
         syncDraftFromDom();
         state.cfgDraft.accounts.push({
           id: `acct-${Date.now().toString(36)}`,
-          label: "Akun Baru",
+          label: "New Account",
           mt5_terminal: "",
           state_file: "",
           initial_balance: null,
@@ -1164,7 +1164,7 @@
         const i = Number(e.target.dataset.mi);
         const srv = state.cfgDraft.mcp_servers[i];
         const outEl = $(`#mcpTest-${i}`);
-        if (outEl) outEl.textContent = "Menguji koneksi MCP...";
+        if (outEl) outEl.textContent = "Testing MCP connection...";
         try {
           const r = await fetch("/api/mcp/test", {
             method: "POST",
@@ -1175,11 +1175,11 @@
           if (outEl) {
             outEl.className = res.ok ? "up" : "down";
             outEl.textContent = res.ok
-              ? `OK (${(res.tools || []).length} tool): ${(res.tools || []).slice(0, 6).join(", ")}`
-              : `Gagal: ${res.error}`;
+              ? `OK (${(res.tools || []).length} tools): ${(res.tools || []).slice(0, 6).join(", ")}`
+              : `Failed: ${res.error}`;
           }
         } catch (err) {
-          if (outEl) { outEl.className = "down"; outEl.textContent = "Error jaringan."; }
+          if (outEl) { outEl.className = "down"; outEl.textContent = tr("netErr"); }
         }
       } else if (e.target.id === "clearAiChatBtn") {
         await fetch("/api/chat/clear", {
@@ -1187,7 +1187,7 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ channel: "openbot" }),
         });
-        $("#settingsMsg").textContent = "Riwayat AI chat dibersihkan.";
+        $("#settingsMsg").textContent = tr("chatCleared");
         loadChat();
       }
     });
@@ -1207,7 +1207,7 @@
       else if (v.startsWith("RISK") || v.startsWith("FN")) focusSection("risk");
       else if (v.startsWith("EA") || v.startsWith("MT5")) focusSection("ea");
       else if (v.startsWith("NEWS") || v.startsWith("ECO")) focusSection("eco");
-      else if (v.startsWith("CHAT") || v.startsWith("DISC") || v.startsWith("OB")) focusSection("chat");
+      else if (v.startsWith("CHAT") || v.startsWith("DISC") || v.startsWith("IB") || v.startsWith("OB")) focusSection("chat");
       else focusSection("all");
       e.target.value = "";
     });
