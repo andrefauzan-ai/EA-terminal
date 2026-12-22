@@ -1,0 +1,18 @@
+[
+  {
+    "time_wib": "21:30",
+    "time_utc": "14:30",
+    "title": "US Core PCE Price Index m/m",
+    "impact": "HIGH",
+    "symbols": ["XAUUSD", "USDJPY", "EURUSD"],
+    "note": "Inflasi pilihan Fed, sering menggerakkan dollar"
+  },
+  {
+    "time_wib": "22:00",
+    "time_utc": "15:00",
+    "title": "US CB Consumer Confidence",
+    "impact": "HIGH",
+    "symbols": ["XAUUSD", "USDJPY"],
+    "note": "Sentimen konsumen AS"
+  }
+]
