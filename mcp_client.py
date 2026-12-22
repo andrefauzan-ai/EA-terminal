@@ -72,7 +72,7 @@ def list_mcp_tools(url: str, token: str = "", timeout: int = 8) -> dict:
 def call_mcp_tool(url: str, name: str, arguments: dict | None = None, token: str = "", timeout: int = 10) -> dict:
     """Panggil satu tool MCP dan kembalikan dict hasilnya."""
     if not url or not name:
-        return {"ok": False, "error": "URL atau nama tool kosong", "data": None}
+        return {"ok": False, "error": "Missing URL or tool name", "data": None}
     try:
         res = _rpc_post(
             url,
