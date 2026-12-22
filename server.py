@@ -71,7 +71,7 @@ DEFAULT_CONFIG = {
     "ai_base_url": "http://127.0.0.1:11434/v1",
     "ai_model": "llama3.1",
     "ai_api_key": "",
-    "ai_system_prompt": "Kamu asisten trading pribadi ringkas dalam bahasa Indonesia. Jawab tajam, praktis, dan selalu utamakan manajemen risiko.",
+    "ai_system_prompt": "You are a concise trading assistant. Answer clearly and prioritize risk management.",
     "mcp_servers": [],
 }
 
@@ -1096,10 +1096,10 @@ def status(force: int = 0, account: str = "") -> dict:
     return {
         "generated_at": now_local().isoformat(timespec="seconds"),
         "app": {
-            "brand_name": cfg.get("brand_name") or "ANDRE TERMINAL",
-            "brand_tag": cfg.get("brand_tag") or "AF",
+            "brand_name": cfg.get("brand_name") or "TRADING TERMINAL",
+            "brand_tag": cfg.get("brand_tag") or "TT",
             "ai_tab_label": cfg.get("ai_tab_label") or "AI chat",
-            "language": (cfg.get("language") or "id").lower() if (cfg.get("language") or "id").lower() in ("id", "en") else "id",
+            "language": (cfg.get("language") or "en").lower() if (cfg.get("language") or "en").lower() in ("id", "en") else "en",
             "timezone": cfg.get("timezone") or "Asia/Jakarta",
             "refresh_seconds": int(cfg.get("refresh_seconds") or 60),
         },
@@ -1135,11 +1135,11 @@ def chat_list() -> dict:
 def chat_send(payload: dict = Body(...)) -> dict:
     text = (payload.get("text") or "").strip()
     if not text:
-        return {"ok": False, "error": "pesan kosong"}
+        return {"ok": False, "error": "empty message"}
     entry = {
         "id": uuid.uuid4().hex[:10],
         "channel": payload.get("channel") or "openbot",
-        "author": payload.get("author") or "Andre",
+        "author": payload.get("author") or "User",
         "role": "user",
         "text": text,
         "at": now_local().isoformat(timespec="seconds"),
@@ -1155,7 +1155,7 @@ def chat_send(payload: dict = Body(...)) -> dict:
                 "channel": "openbot",
                 "author": "System",
                 "role": "agent",
-                "text": "Mode AI Direct dipilih, tetapi Base URL atau Model belum diisi di Settings → AI Chat.",
+                "text": "AI Direct mode is selected, but Base URL or Model is not configured in Settings → AI Chat.",
                 "at": now_local().isoformat(timespec="seconds"),
             })
     else:
@@ -1166,7 +1166,7 @@ def chat_send(payload: dict = Body(...)) -> dict:
                 "channel": "openbot",
                 "author": "System",
                 "role": "agent",
-                "text": "Webhook secret belum ada, jadi pesan belum terkirim ke OpenBot. Buat/aktifkan secret untuk routine 'Andre Terminal Chat' di OpenBot (atau isi openbot_webhook_secret di config.json), lalu kirim ulang.",
+                "text": "Webhook secret is not set, so the message was not forwarded. Configure openbot_webhook_secret in Settings (or config.json) and try again.",
                 "at": now_local().isoformat(timespec="seconds"),
             })
     return {"ok": True, "message": entry, "webhook": wh_state}
@@ -1174,14 +1174,14 @@ def chat_send(payload: dict = Body(...)) -> dict:
 
 @app.post("/api/chat/reply")
 def chat_reply(payload: dict = Body(...)) -> dict:
-    """Dipakai agent/routine/webhook untuk menulis balasan ke terminal."""
+    """Used by an agent/routine/webhook to post a reply back into the terminal."""
     text = (payload.get("text") or "").strip()
     if not text:
-        return {"ok": False, "error": "pesan kosong"}
+        return {"ok": False, "error": "empty message"}
     entry = {
         "id": uuid.uuid4().hex[:10],
         "channel": payload.get("channel") or "openbot",
-        "author": payload.get("author") or "Karina",
+        "author": payload.get("author") or "AI",
         "role": "agent",
         "text": text,
         "at": now_local().isoformat(timespec="seconds"),
