@@ -9,7 +9,156 @@
   const esc = (t) =>
     String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  const state = { data: null, selected: "USDJPY", channel: "daily-report", accountId: "", cfgDraft: null, cfgTab: "accounts" };
+  const I18N = {
+    id: {
+      riskHdr: "RISK & AKUN",
+      ecoHdr: "ECO · NEWS RED FOLDER & AGENDA",
+      settingsHdr: "⚙ SETTINGS · KONFIGURASI TERMINAL",
+      close: "✕ TUTUP",
+      save: "SIMPAN",
+      exportJson: "EXPORT JSON",
+      tabAccounts: "Akun & MT5",
+      tabMarket: "Watchlist & EA",
+      tabNews: "Berita & Macro",
+      tabChat: "AI Chat & Webhook",
+      tabMcp: "MCP Servers",
+      tabUi: "Tampilan & Reset",
+      chatPlaceholder: "Ketik pesan...",
+      chatSend: "SEND",
+      eaLiveNote: "LAMPU LIVE DARI MT5 + HEARTBEAT EA",
+      eaOffNote: "HEARTBEAT EA · MT5 TIDAK JALAN",
+      noCandle: "tanpa candle live (MT5 tidak jalan)",
+      candleLive: "candle MT5 {tf} live · EMA20/50",
+      candleHint: "candle live muncul saat MT5 jalan",
+      riskOk: "AMAN · FLAT",
+      noData: "NO DATA",
+      balEq: "Balance / Equity",
+      remTarget: "Kurang Target",
+      toTarget: "Ke",
+      profitTarget: "Profit Target",
+      dailyBuf: "Daily Loss Buffer",
+      maxBuf: "Max Loss Buffer",
+      days: "Hari",
+      noEq: "Kurva ekuitas menunggu riwayat trade.",
+      noStrat: "Belum ada data strategi.",
+      newsToday: "{n} NEWS BERDAMPAK TINGGI HARI INI",
+      newsWeek: "{n} NEWS HIGH TERDEKAT (MINGGU INI)",
+      noNews: "Tidak ada berita HIGH minggu ini.",
+      noMsg: "belum ada pesan.",
+      noBias: "BIAS PAIR: belum ada data",
+      demoLocal: "DEMO LOKAL",
+      whActive: "WEBHOOK AKTIF",
+      aiDirect: "AI DIRECT",
+      loadingCfg: "Memuat konfigurasi...",
+      loadCfgErr: "Gagal memuat config.",
+      saving: "Menyimpan...",
+      saved: "Tersimpan!",
+      saveErr: "Gagal menyimpan.",
+      netErr: "Error jaringan.",
+      langLabel: "Bahasa / Language",
+      brandLabel: "Nama Brand Topbar",
+      tagLabel: "Tag Singkat (2-3 huruf)",
+      tzLabel: "Zona Waktu (IANA)",
+      refLabel: "Interval Refresh (detik)",
+      localData: "Manajemen Data Lokal",
+      clearChat: "Bersihkan Riwayat AI chat",
+      chatCleared: "Riwayat AI chat dibersihkan.",
+      biasLabel: "BIAS",
+      stratTitle: "STRATEGI",
+    },
+    en: {
+      riskHdr: "RISK & ACCOUNT",
+      ecoHdr: "ECO · HIGH-IMPACT NEWS & AGENDA",
+      settingsHdr: "⚙ SETTINGS · TERMINAL CONFIGURATION",
+      close: "✕ CLOSE",
+      save: "SAVE",
+      exportJson: "EXPORT JSON",
+      tabAccounts: "Accounts & MT5",
+      tabMarket: "Watchlist & EA",
+      tabNews: "News & Macro",
+      tabChat: "AI Chat & Webhook",
+      tabMcp: "MCP Servers",
+      tabUi: "Display & Reset",
+      chatPlaceholder: "Type a message...",
+      chatSend: "SEND",
+      eaLiveNote: "LIVE LAMPS FROM MT5 + EA HEARTBEAT",
+      eaOffNote: "EA HEARTBEAT · MT5 NOT RUNNING",
+      noCandle: "no live candles (MT5 not running)",
+      candleLive: "MT5 {tf} live candles · EMA20/50",
+      candleHint: "live candles appear when MT5 is running",
+      riskOk: "SAFE · FLAT",
+      noData: "NO DATA",
+      balEq: "Balance / Equity",
+      remTarget: "To Target",
+      toTarget: "Goal",
+      profitTarget: "Profit Target",
+      dailyBuf: "Daily Loss Buffer",
+      maxBuf: "Max Loss Buffer",
+      days: "Days",
+      noEq: "Equity curve awaits trade history.",
+      noStrat: "No strategy data yet.",
+      newsToday: "{n} HIGH-IMPACT NEWS TODAY",
+      newsWeek: "{n} UPCOMING HIGH NEWS (THIS WEEK)",
+      noNews: "No HIGH-impact news this week.",
+      noMsg: "no messages yet.",
+      noBias: "PAIR BIAS: no data yet",
+      demoLocal: "LOCAL DEMO",
+      whActive: "WEBHOOK ACTIVE",
+      aiDirect: "AI DIRECT",
+      loadingCfg: "Loading configuration...",
+      loadCfgErr: "Failed to load config.",
+      saving: "Saving...",
+      saved: "Saved!",
+      saveErr: "Save failed.",
+      netErr: "Network error.",
+      langLabel: "Language / Bahasa",
+      brandLabel: "Topbar Brand Name",
+      tagLabel: "Short Tag (2-3 chars)",
+      tzLabel: "Timezone (IANA)",
+      refLabel: "Refresh Interval (sec)",
+      localData: "Local Data Management",
+      clearChat: "Clear AI chat history",
+      chatCleared: "AI chat history cleared.",
+      biasLabel: "BIAS",
+      stratTitle: "STRATEGIES",
+    },
+  };
+
+  const state = {
+    data: null,
+    selected: "USDJPY",
+    channel: "daily-report",
+    accountId: "",
+    cfgDraft: null,
+    cfgTab: "accounts",
+    lang: localStorage.getItem("ea_terminal_lang") || "",
+  };
+
+  const tr = (key, vars = {}) => {
+    const lang = state.lang === "en" ? "en" : "id";
+    let s = I18N[lang][key] || I18N.id[key] || key;
+    for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, String(v));
+    return s;
+  };
+
+  function applyStaticLang() {
+    document.documentElement.lang = state.lang === "en" ? "en" : "id";
+    if ($("#langBtn")) $("#langBtn").textContent = (state.lang === "en" ? "EN" : "ID");
+    if ($("#hdrRisk")) $("#hdrRisk").textContent = tr("riskHdr");
+    if ($("#hdrEco")) $("#hdrEco").textContent = tr("ecoHdr");
+    if ($("#hdrSettings")) $("#hdrSettings").textContent = tr("settingsHdr");
+    if ($("#settingsClose")) $("#settingsClose").textContent = tr("close");
+    if ($("#settingsSaveBtn")) $("#settingsSaveBtn").textContent = tr("save");
+    if ($("#exportCfgBtn")) $("#exportCfgBtn").textContent = tr("exportJson");
+    if ($("#stabAccounts")) $("#stabAccounts").textContent = tr("tabAccounts");
+    if ($("#stabMarket")) $("#stabMarket").textContent = tr("tabMarket");
+    if ($("#stabNews")) $("#stabNews").textContent = tr("tabNews");
+    if ($("#stabChat")) $("#stabChat").textContent = tr("tabChat");
+    if ($("#stabMcp")) $("#stabMcp").textContent = tr("tabMcp");
+    if ($("#stabUi")) $("#stabUi").textContent = tr("tabUi");
+    if ($("#chatInput")) $("#chatInput").placeholder = tr("chatPlaceholder");
+    if ($("#chatSend")) $("#chatSend").textContent = tr("chatSend");
+  }
 
   // ------------------------------------------------------------- data
   async function loadStatus(force = false) {
@@ -22,6 +171,10 @@
       const url = qs.toString() ? `/api/status?${qs.toString()}` : "/api/status";
       const res = await fetch(url, { cache: "no-store" });
       state.data = await res.json();
+      if (!state.lang && state.data?.app?.language) {
+        state.lang = state.data.app.language === "en" ? "en" : "id";
+      }
+      if (!state.lang) state.lang = "id";
       if (!state.accountId && state.data.active_account) state.accountId = state.data.active_account;
       const pairs = state.data.fundednext.available ? state.data.fundednext.by_symbol.map((x) => x.symbol) : [];
       if (pairs.length && !pairs.includes(state.selected)) state.selected = pairs[0];
@@ -37,6 +190,7 @@
 
   function renderAll() {
     if (!state.data) return;
+    applyStaticLang();
     renderBrandAndAccounts();
     renderTicker();
     renderEa();
@@ -74,13 +228,13 @@
     if (!strip) return;
     const list = state.data?.biases || [];
     if (!list.length) {
-      strip.innerHTML = `<span class="neu" style="font-size:8px">BIAS PAIR: belum ada data</span>`;
+      strip.innerHTML = `<span class="neu" style="font-size:8px">${tr("noBias")}</span>`;
       return;
     }
     const src = list[0]?.source === "mt5" ? "MT5 EMA20/50" : "DAILY REPORT";
     strip.innerHTML = `
       <div class="bias-group">
-        <span class="bias-lbl">BIAS</span>
+        <span class="bias-lbl">${tr("biasLabel")}</span>
         ${list
           .map((b) => {
             const isBull = String(b.bias).toUpperCase().includes("BULL");
@@ -183,8 +337,8 @@
     chips.push(`<span class="ea-chip ${posCls}"><strong>${posTxt}</strong></span>`);
     $("#eaGroup").innerHTML = chips.join("");
     $("#eaNote").textContent = mt5.connected
-      ? "LAMPU LIVE DARI MT5 + HEARTBEAT EA"
-      : "HEARTBEAT EA · MT5 TIDAK JALAN";
+      ? tr("eaLiveNote")
+      : tr("eaOffNote");
   }
 
   // ------------------------------------------------------------ chart
@@ -201,12 +355,12 @@
     if (market) {
       biasEl.textContent = market.bias === "BULL" ? "BULLISH" : "BEARISH";
       biasEl.className = "pill " + (market.bias === "BULL" ? "pill-bull" : "pill-bear");
-      $("#chartSrc").textContent = `candle MT5 ${market.tf} live · EMA20/50`;
+      $("#chartSrc").textContent = tr("candleLive", { tf: market.tf });
     } else {
-      const guess = row && row.last_side ? (row.last_side === "Buy" ? "BULLISH" : "BEARISH") : "NO DATA";
+      const guess = row && row.last_side ? (row.last_side === "Buy" ? "BULLISH" : "BEARISH") : tr("noData");
       biasEl.textContent = guess;
       biasEl.className = "pill " + (guess === "BULLISH" ? "pill-bull" : guess === "BEARISH" ? "pill-bear" : "pill-warn");
-      $("#chartSrc").textContent = "tanpa candle live (MT5 tidak jalan)";
+      $("#chartSrc").textContent = tr("noCandle");
     }
 
     const pairs = s.fundednext.available ? s.fundednext.by_symbol.map((x) => x.symbol) : [];
@@ -274,7 +428,7 @@
       const txt = document.createElementNS(ns, "text");
       txt.setAttribute("x", 14); txt.setAttribute("y", 24);
       txt.setAttribute("fill", "#8b92a2"); txt.setAttribute("font-size", "9");
-      txt.textContent = "candle live muncul saat MT5 jalan";
+      txt.textContent = tr("candleHint");
       svg.appendChild(txt);
       return;
     }
@@ -317,42 +471,42 @@
     const body = $("#riskBody");
     const pill = $("#riskPill");
     if (!fn.available) {
-      pill.textContent = "NO DATA";
+      pill.textContent = tr("noData");
       pill.className = "pill pill-high";
       body.innerHTML = `<div class="down" style="font-size:9px">${esc(fn.error)}</div>`;
       return;
     }
     const pct = Math.min(100, Math.max(0, fn.profit_pct || 0));
     const remaining = Math.max(0, (fn.profit_target || 0) - fn.profit);
-    pill.textContent = "AMAN · FLAT";
+    pill.textContent = tr("riskOk");
     pill.className = "pill pill-ok";
     body.innerHTML = `
       <div class="kpi-row">
         <div class="kpi">
-          <div class="kpi-lbl">Balance / Equity</div>
+          <div class="kpi-lbl">${tr("balEq")}</div>
           <div class="kpi-val">${money(fn.balance)}</div>
           <div class="kpi-sub up">${signed(fn.profit)} (+${(100 * fn.profit / fn.initial_balance).toFixed(2)}%)</div>
         </div>
         <div class="kpi">
-          <div class="kpi-lbl">Kurang Target</div>
+          <div class="kpi-lbl">${tr("remTarget")}</div>
           <div class="kpi-val" style="color:var(--amber)">${money(remaining)}</div>
-          <div class="kpi-sub">Ke ${money(fn.initial_balance + fn.profit_target)}</div>
+          <div class="kpi-sub">${tr("toTarget")} ${money(fn.initial_balance + fn.profit_target)}</div>
         </div>
       </div>
       <div class="bar-row">
-        <div class="bar-lbl"><span>Profit Target</span><span style="color:var(--amber);font-weight:700">${pct}%</span></div>
+        <div class="bar-lbl"><span>${tr("profitTarget")}</span><span style="color:var(--amber);font-weight:700">${pct}%</span></div>
         <div class="bar-track"><div class="bar-fill-amber" style="width:${pct}%"></div></div>
       </div>
       <div class="bar-row">
-        <div class="bar-lbl"><span>Daily Loss Buffer (${money(fn.daily_loss_limit)})</span><span class="up">${money(fn.daily_loss_buffer)}</span></div>
+        <div class="bar-lbl"><span>${tr("dailyBuf")} (${money(fn.daily_loss_limit)})</span><span class="up">${money(fn.daily_loss_buffer)}</span></div>
         <div class="bar-track"><div class="bar-fill-green" style="width:100%"></div></div>
       </div>
       <div class="bar-row">
-        <div class="bar-lbl"><span>Max Loss Buffer (${money(fn.max_loss_limit)})</span><span class="up">${money(fn.max_loss_buffer)}</span></div>
+        <div class="bar-lbl"><span>${tr("maxBuf")} (${money(fn.max_loss_limit)})</span><span class="up">${money(fn.max_loss_buffer)}</span></div>
         <div class="bar-track"><div class="bar-fill-green" style="width:100%"></div></div>
       </div>
       <div class="chip-strip">
-        <span>Days: <strong class="up">${fn.trading_days}/${fn.min_trading_days}</strong></span>
+        <span>${tr("days")}: <strong class="up">${fn.trading_days}/${fn.min_trading_days}</strong></span>
         <span>${fn.trade_count} trd · WR <strong>${fn.win_rate}%</strong> · PF <strong>${fn.profit_factor}</strong></span>
       </div>
       <div class="eq-box" id="eqBox"></div>`;
@@ -364,7 +518,7 @@
     if (!box) return;
     const pts = fn.equity_curve || [];
     if (pts.length < 2) {
-      box.innerHTML = `<span class="neu" style="font-size:8px">Kurva ekuitas menunggu riwayat trade.</span>`;
+      box.innerHTML = `<span class="neu" style="font-size:8px">${tr("noEq")}</span>`;
       return;
     }
     const W = 400, H = 56, padX = 4, padY = 6;
@@ -483,7 +637,7 @@
     }
 
     if (!fn.available) {
-      tbody.innerHTML = `<tr><td colspan="6" class="neu">Belum ada data strategi.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="neu">${tr("noStrat")}</td></tr>`;
       return;
     }
     tbody.innerHTML = fn.by_symbol
@@ -515,8 +669,8 @@
       ? ` <span class="pill ${cd.urgent ? "pill-high news-pulse" : cd.soon ? "pill-warn" : "pill-ok"}" id="newsCountdown">NEXT ${cd.short}</span>`
       : "";
     const hdrText = hasToday
-      ? `${high.length} NEWS BERDAMPAK TINGGI HARI INI`
-      : `${high.length} NEWS HIGH TERDEKAT (MINGGU INI)`;
+      ? tr("newsToday", { n: high.length })
+      : tr("newsWeek", { n: high.length });
     $("#ecoSub").textContent = `News = ${high.length} HIGH (${srcLabel})`;
     $("#newsList").innerHTML = high.length
       ? `<div class="news-alert"><span>${hdrText}</span><span>${cdBadge} <span class="pill ${srcCls}">${srcLabel}</span></span></div>
@@ -533,7 +687,7 @@
             }
           )
           .join("")}</table>`
-      : `<div class="neu">Tidak ada berita HIGH minggu ini.</div>`;
+      : `<div class="neu">${tr("noNews")}</div>`;
     $("#agendaBox").innerHTML = s.agenda
       .map((a) => `<div class="agenda-line"><span class="agenda-dt">${esc(a.date)}</span><span>${esc(a.text)}</span></div>`)
       .join("");
@@ -544,13 +698,13 @@
     const pill = $("#chatPill");
     if (!pill) return;
     if (s.chat_mode === "ai_direct") {
-      pill.textContent = "AI DIRECT";
+      pill.textContent = tr("aiDirect");
       pill.className = "pill pill-ok";
     } else if (s.chat_configured) {
-      pill.textContent = "WEBHOOK AKTIF";
+      pill.textContent = tr("whActive");
       pill.className = "pill pill-ok";
     } else {
-      pill.textContent = "DEMO LOKAL";
+      pill.textContent = tr("demoLocal");
       pill.className = "pill pill-warn";
     }
   }
@@ -571,7 +725,7 @@
               return `<div class="msg"><span class="msg-who ${cls}">${esc(m.author)}</span><span class="msg-ts">${ts}</span><div class="msg-txt">${esc(m.text)}</div></div>`;
             })
             .join("")
-        : `<div class="msg"><span class="msg-who bot">#${state.channel}</span><div class="msg-txt neu">belum ada pesan.</div></div>`;
+        : `<div class="msg"><span class="msg-who bot">#${state.channel}</span><div class="msg-txt neu">${tr("noMsg")}</div></div>`;
       if (nearBottom) log.scrollTop = log.scrollHeight;
     } catch (_) {}
   }
@@ -784,15 +938,21 @@
 
     body.innerHTML = `
       <div class="set-grid">
-        <label>Nama Brand Topbar<input id="setBrand" value="${esc(c.brand_name || "ANDRE TERMINAL")}"></label>
-        <label>Tag Singkat (2-3 huruf)<input id="setTag" value="${esc(c.brand_tag || "AF")}"></label>
-        <label>Zona Waktu (IANA)<input id="setTz" value="${esc(c.timezone || "Asia/Jakarta")}"></label>
-        <label>Interval Refresh (detik)<input type="number" id="setRef" value="${Number(c.refresh_seconds || 60)}"></label>
+        <label class="span2">${tr("langLabel")}
+          <select id="setLang">
+            <option value="id" ${(c.language || state.lang || "id") === "id" ? "selected" : ""}>Bahasa Indonesia (ID)</option>
+            <option value="en" ${(c.language || state.lang) === "en" ? "selected" : ""}>English (EN)</option>
+          </select>
+        </label>
+        <label>${tr("brandLabel")}<input id="setBrand" value="${esc(c.brand_name || "TRADING TERMINAL")}"></label>
+        <label>${tr("tagLabel")}<input id="setTag" value="${esc(c.brand_tag || "TT")}"></label>
+        <label>${tr("tzLabel")}<input id="setTz" value="${esc(c.timezone || "Asia/Jakarta")}"></label>
+        <label>${tr("refLabel")}<input type="number" id="setRef" value="${Number(c.refresh_seconds || 60)}"></label>
       </div>
       <div class="set-card" style="margin-top:8px;">
-        <div class="set-card-hdr"><strong>Manajemen Data Lokal</strong></div>
+        <div class="set-card-hdr"><strong>${tr("localData")}</strong></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
-          <button type="button" class="fkey" id="clearAiChatBtn">Bersihkan Riwayat AI chat</button>
+          <button type="button" class="fkey" id="clearAiChatBtn">${tr("clearChat")}</button>
         </div>
       </div>`;
   }
@@ -842,8 +1002,11 @@
         c.mcp_servers[i][k] = el.type === "checkbox" ? el.checked : el.value.trim();
       });
     } else if (state.cfgTab === "ui") {
-      c.brand_name = $("#setBrand").value.trim() || "ANDRE TERMINAL";
-      c.brand_tag = $("#setTag").value.trim() || "AF";
+      c.language = $("#setLang")?.value === "en" ? "en" : "id";
+      state.lang = c.language;
+      localStorage.setItem("ea_terminal_lang", state.lang);
+      c.brand_name = $("#setBrand").value.trim() || "TRADING TERMINAL";
+      c.brand_tag = $("#setTag").value.trim() || "TT";
       c.timezone = $("#setTz").value.trim() || "Asia/Jakarta";
       c.refresh_seconds = Math.max(10, Number($("#setRef").value || 60));
     }
@@ -930,6 +1093,19 @@
       })
     );
     $("#refreshBtn")?.addEventListener("click", () => loadStatus(true));
+    $("#langBtn")?.addEventListener("click", async () => {
+      state.lang = state.lang === "en" ? "id" : "en";
+      localStorage.setItem("ea_terminal_lang", state.lang);
+      renderAll();
+      loadChat();
+      try {
+        await fetch("/api/config", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ language: state.lang }),
+        });
+      } catch (_) {}
+    });
     $("#settingsBtn")?.addEventListener("click", openSettings);
     $("#settingsClose")?.addEventListener("click", closeSettings);
     $("#settingsSaveBtn")?.addEventListener("click", saveSettings);
